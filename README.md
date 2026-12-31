@@ -47,7 +47,7 @@ Docs: **http://localhost:8000/docs**
 
 ## Provider and model
 
-I built it against **Ollama** (`llama3.2:3b`, free, runs on my laptop). Any OpenAI-compatible provider works. Only three environment variables change:
+The default is **Ollama** (`llama3.2:3b`, free, runs on your own laptop). Any OpenAI-compatible provider works. Only three environment variables change:
 
 | Variable | Ollama (local) | OpenRouter (hosted) |
 |---|---|---|
