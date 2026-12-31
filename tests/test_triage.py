@@ -58,6 +58,7 @@ def client(monkeypatch, tmp_path):
     monkeypatch.setattr(llm_client, "BASE_DELAY_SECONDS", 0.01)   # fast retries in tests
     monkeypatch.setattr(llm_client, "LOGS_DIR", tmp_path / "logs")
     monkeypatch.setattr(triage, "LOGS_DIR", tmp_path / "logs")
+    triage._cache.clear()
     import main
     set_mode("normal", 0)
     return TestClient(main.app)
@@ -137,7 +138,7 @@ def test_429_and_500_are_retried(client):
     assert client.post("/tasks/triage", json=TEXT).status_code == 200
     set_mode("server_error", 99)
     before = model_calls()
-    assert client.post("/tasks/triage", json=TEXT).status_code == 503
+    assert client.post("/tasks/triage", json={"text": "A different task"}).status_code == 503
     assert model_calls() - before == 4           # 1 try + 3 retries, then give up
 
 
@@ -152,3 +153,19 @@ def test_every_call_is_cost_logged(client, tmp_path):
     entry = json.loads((tmp_path / "logs" / "llm_calls.jsonl").read_text().splitlines()[-1])
     for field in ("prompt_version", "model", "input_tokens", "output_tokens", "duration_ms", "repair"):
         assert field in entry
+
+
+def test_extra_cache_skips_the_model_for_a_repeated_task(client):
+    import src.llm.triage as triage
+    triage._cache.clear()
+    first = client.post("/tasks/triage", json={"text": "Pick up the parcel today"}).json()
+    before = model_calls()
+    again = client.post("/tasks/triage", json={"text": "  pick UP the parcel   today "}).json()
+    assert again == first and model_calls() == before
+
+
+def test_extra_cache_key_includes_prompt_version(monkeypatch):
+    import src.llm.triage as triage
+    k1 = triage.cache_key("Buy milk")
+    monkeypatch.setattr(triage, "PROMPT_VERSION", "triage-v2")
+    assert triage.cache_key("Buy milk") != k1

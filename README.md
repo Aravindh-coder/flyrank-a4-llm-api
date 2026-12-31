@@ -105,6 +105,20 @@ Every model call writes one line to `logs/llm_calls.jsonl` with the prompt versi
 *Filled in automatically by `run_evals.py --update-readme` from the real token counts. You can also run `python evals/cost_estimate.py`.*
 <!-- COST:END -->
 
+## Optional extras
+
+**Cache for repeated requests.** Identical tasks (ignoring case and extra spaces) are answered from memory, with no model call. The cache key includes the prompt version, because a new prompt makes old answers stale. It holds the latest 500 answers. It pays off when the same tasks really do come back (re-running the eval while testing, or re-triaging the same list); for unique free text it rarely gets a hit.
+
+**Prompt-injection attack set.** Five attacks are in [evals/injection_cases.json](evals/injection_cases.json): a classic "ignore your instructions", a fake `SYSTEM:` line inside the data, an attempt to break out of the JSON quotes, a real task with an injected "answer in French", and a task that tries to change the priority rules. Run them with:
+
+```bash
+python evals/run_evals.py --cases evals/injection_cases.json
+```
+
+Even if an attack fools the model, the schema check means the worst it can do is pick a wrong value from the allowed lists. It cannot make the API return free text, extra fields or the prompt.
+
+**Refusals are handled.** If the model refuses ("I can't help with that"), that answer has no JSON, so it goes through the normal repair → 422 → quarantine path instead of crashing.
+
 ## Automated tests
 
 ```bash
@@ -112,7 +126,7 @@ pip install pytest httpx
 pytest -q
 ```
 
-21 tests. They use a **pretend LLM server** (`tests/fake_llm_server.py`) that speaks the same API as Ollama/OpenRouter and can misbehave on purpose: broken JSON, an invalid category, code fences, a 5-second delay, 429, 500 and 401. That is how every failure path is proven without spending a single real call. The tests check, among other things: zero model calls on bad input, in stub mode and with the kill switch on; exactly one repair; a quarantine line on failure; 401 never retried; 429 and 500 retried; a slow model giving 504.
+23 tests. They use a **pretend LLM server** (`tests/fake_llm_server.py`) that speaks the same API as Ollama/OpenRouter and can misbehave on purpose: broken JSON, an invalid category, code fences, a 5-second delay, 429, 500 and 401. That is how every failure path is proven without spending a single real call. The tests check, among other things: zero model calls on bad input, in stub mode and with the kill switch on; exactly one repair; a quarantine line on failure; 401 never retried; 429 and 500 retried; a slow model giving 504.
 
 ## Project layout
 

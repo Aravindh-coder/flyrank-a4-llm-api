@@ -6,8 +6,10 @@
 The model's answer is treated like any untrusted outside data: it never reaches
 the caller unless it passes the schema.
 """
+import hashlib
 import json
 import re
+from collections import OrderedDict
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -52,7 +54,30 @@ def quarantine(task_text: str, raw_outputs: list[str], error: str) -> None:
         f.write(json.dumps(entry) + "\n")
 
 
+# ---------- Extra: a small in-memory cache ----------
+# The key includes the prompt version: a new prompt makes old answers stale.
+CACHE_SIZE = 500
+_cache: "OrderedDict[str, TriageResult]" = OrderedDict()
+
+
+def cache_key(task_text: str) -> str:
+    normalised = " ".join(task_text.lower().split())
+    return hashlib.sha256(f"{PROMPT_VERSION}|{normalised}".encode()).hexdigest()
+
+
 def run_triage(task_text: str) -> TriageResult:
+    key = cache_key(task_text)
+    if key in _cache:
+        _cache.move_to_end(key)
+        return _cache[key]
+    result = _run_triage_uncached(task_text)
+    _cache[key] = result
+    if len(_cache) > CACHE_SIZE:
+        _cache.popitem(last=False)  # forget the oldest entry
+    return result
+
+
+def _run_triage_uncached(task_text: str) -> TriageResult:
     messages = build_messages(task_text)
     first_raw = ask_model(messages, prompt_version=PROMPT_VERSION)
     try:
