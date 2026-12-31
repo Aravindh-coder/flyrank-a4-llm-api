@@ -1,4 +1,4 @@
-"""Task API — a small to-do list backend (FlyRank Backend AI track, Week 3 · A2).
+"""Task API — a to-do list backend with an AI triage endpoint (FlyRank Backend AI track, A17).
 
 Run it:  uvicorn main:app --reload
 Docs:    http://localhost:8000/docs
@@ -11,6 +11,7 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 
 import db
+from src.routes.triage import router as triage_router
 
 db.init_db()  # create tasks.db, the table, and the 3 example tasks if needed
 
@@ -51,6 +52,9 @@ class ErrorMessage(BaseModel):
 
 NOT_FOUND = {404: {"model": ErrorMessage, "description": "No task with that id"}}
 BAD_REQUEST = {400: {"model": ErrorMessage, "description": "Invalid or missing fields"}}
+
+
+app.include_router(triage_router)
 
 
 # ---------- Helpers ----------
