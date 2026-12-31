@@ -94,11 +94,16 @@ async def chat(request: Request):
     if "Reply with exactly the word: ready" in user_text:
         return completion("ready")
 
-    # The real endpoint sends the task as JSON: {"task_text": "..."}
-    try:
-        text = json.loads(user_text).get("task_text", user_text)
-    except (json.JSONDecodeError, AttributeError):
-        text = user_text
+    # The real endpoint sends the task as JSON: {"task_text": "..."}.
+    # On a repair call the last message is the repair note, so look back for the task.
+    text = user_text
+    for message in reversed(messages):
+        if message["role"] == "user":
+            try:
+                text = json.loads(message["content"])["task_text"]
+                break
+            except (json.JSONDecodeError, KeyError, TypeError):
+                continue
     answer = classify(text)
 
     if mode == "fenced":
