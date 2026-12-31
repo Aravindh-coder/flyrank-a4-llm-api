@@ -94,7 +94,18 @@ python evals/run_evals.py --update-readme
 ```
 
 <!-- EVAL:START -->
-*Not run yet. The command above replaces this line with the real score, the date, the prompt version and a per-case table.*
+**8/8 on `category`** (the key field) and 6/8 on `priority` · prompt `triage-v1` · model `llama3.2:3b` · 2026-12-31
+
+| # | Task | Expected | Got | Category |
+|---|---|---|---|---|
+| 1 | Finish the quarterly sales report for my manager by tomorrow morning | work / high | work / high | ✅ |
+| 2 | Buy milk, eggs and bread on the way home | errands / normal | errands / normal | ✅ |
+| 3 | Watch the second module of the FastAPI course | learning / normal | learning / normal | ✅ |
+| 4 | Call mom to wish her happy birthday today | personal / high | personal / normal | ✅ |
+| 5 | Maybe learn to play the guitar someday | learning / low | learning / low | ✅ |
+| 6 | URGENT: the deploy is broken and the whole team is blocked waiting on me | work / high | work / high | ✅ |
+| 7 | things | other / normal | other / low | ✅ |
+| 8 | Pick up the parcel from the post office before it closes at 6 today | errands / high | errands / high | ✅ |
 <!-- EVAL:END -->
 
 ## Cost
@@ -102,7 +113,15 @@ python evals/run_evals.py --update-readme
 Every model call writes one line to `logs/llm_calls.jsonl` with the prompt version, model, input and output tokens, duration in milliseconds, attempt number and whether it was a repair call.
 
 <!-- COST:START -->
-*Filled in automatically by `run_evals.py --update-readme` from the real token counts. You can also run `python evals/cost_estimate.py`.*
+One real cost-log line:
+
+```json
+{"time": "2026-12-31T07:26:00.779128+00:00", "prompt_version": "triage-v1", "model": "llama3.2:3b", "status": "ok", "attempt": 1, "repair": false, "input_tokens": 621, "output_tokens": 50, "duration_ms": 12540}
+```
+
+Average over 8 calls: **616 input tokens + 45 output tokens**; 0% of calls were repair calls.
+
+**Estimate for 10,000 requests a day:** my model is free (cost $0), but on a paid model at $0.15 per million input tokens and $0.6 per million output tokens, that is about **$1.19 a day** ($0.000119 per request). Input tokens are the bigger share of the cost, because the whole system prompt with its examples is sent on every call.
 <!-- COST:END -->
 
 ## Optional extras
