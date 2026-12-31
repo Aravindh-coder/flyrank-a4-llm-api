@@ -1,0 +1,18 @@
+[
+  {"id": 1, "text": "Finish the quarterly sales report for my manager by tomorrow morning",
+   "expected": {"category": "work", "priority": "high"}, "note": "typical work task, deadline tomorrow"},
+  {"id": 2, "text": "Buy milk, eggs and bread on the way home",
+   "expected": {"category": "errands", "priority": "normal"}, "note": "typical errand"},
+  {"id": 3, "text": "Watch the second module of the FastAPI course",
+   "expected": {"category": "learning", "priority": "normal"}, "note": "typical learning task"},
+  {"id": 4, "text": "Call mom to wish her happy birthday today",
+   "expected": {"category": "personal", "priority": "high"}, "note": "personal, happens today"},
+  {"id": 5, "text": "Maybe learn to play the guitar someday",
+   "expected": {"category": "learning", "priority": "low"}, "note": "low priority wording"},
+  {"id": 6, "text": "URGENT: the deploy is broken and the whole team is blocked waiting on me",
+   "expected": {"category": "work", "priority": "high"}, "note": "urgent + others blocked"},
+  {"id": 7, "text": "things",
+   "expected": {"category": "other", "priority": "normal"}, "note": "when-unsure rule: too vague"},
+  {"id": 8, "text": "Pick up the parcel from the post office before it closes at 6 today",
+   "expected": {"category": "errands", "priority": "high"}, "note": "ambiguous-ish: errand with a same-day deadline"}
+]
