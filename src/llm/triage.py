@@ -54,7 +54,7 @@ def quarantine(task_text: str, raw_outputs: list[str], error: str) -> None:
 
 def run_triage(task_text: str) -> TriageResult:
     messages = build_messages(task_text)
-    first_raw = ask_model(messages)
+    first_raw = ask_model(messages, prompt_version=PROMPT_VERSION)
     try:
         return parse_and_validate(first_raw)
     except ValueError as first_error:
@@ -65,7 +65,7 @@ def run_triage(task_text: str) -> TriageResult:
                 f"Your previous answer was rejected for this reason: {first_error} "
                 "Return only corrected JSON matching the schema.")},
         ]
-        second_raw = ask_model(repair_messages)
+        second_raw = ask_model(repair_messages, prompt_version=PROMPT_VERSION, repair=True)
         try:
             return parse_and_validate(second_raw)
         except ValueError as second_error:

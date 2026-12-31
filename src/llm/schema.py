@@ -26,3 +26,8 @@ class TriageResult(BaseModel):
 # Stub mode answer: satisfies the schema without calling any model.
 STUB_RESULT = TriageResult(category="work", priority="normal", confidence=0.5,
                            reason="Stub mode: this is a fixed answer, no model was called.")
+
+
+# Kill-switch answer (LLM_ENABLED=false): safe, deterministic, and honest about it.
+FALLBACK_RESULT = TriageResult(category="other", priority="normal", confidence=0.0,
+                               reason="AI triage is switched off, so default values were used.")

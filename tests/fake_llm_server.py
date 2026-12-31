@@ -6,6 +6,7 @@ nasty cases on purpose: broken JSON, wrong categories, slow answers, 429/500/401
 Start alone:  uvicorn tests.fake_llm_server:app --port 9999
 Control it:   POST /_mode {"mode": "...", "times": N}   (see MODES below)
 """
+import asyncio
 import json
 import re
 import time
@@ -82,7 +83,7 @@ async def chat(request: Request):
         STATE["times"] -= 1
 
     if mode == "slow":
-        time.sleep(5)
+        await asyncio.sleep(5)
     if mode == "rate_limited":
         return JSONResponse(status_code=429, content={"error": {"message": "Rate limit"}},
                             headers={"Retry-After": "0"})
